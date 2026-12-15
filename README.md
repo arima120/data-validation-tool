@@ -1,6 +1,6 @@
 # Data Validation Tool
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://arima120-data-validation-tool.streamlit.app/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://arima120-data-validation-demo.streamlit.app/)
 
 Try the interactive application in your browser. Use synthetic data only.
 
