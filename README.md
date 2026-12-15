@@ -16,3 +16,12 @@ The demo creates two in-memory SQLite databases with synthetic records. Expected
 Fixed schema and in-memory comparison; PostgreSQL integration and large-scale streaming are future extensions. No employer data or code is used.
 
 AI-assisted learning project.
+
+## Interactive web demo
+
+```bash
+python -m pip install -r requirements-ui.txt
+python -m streamlit run app.py
+```
+
+Open the local URL printed by Streamlit. The interface runs locally; it is not a hosted service.
