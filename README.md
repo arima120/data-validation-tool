@@ -1,5 +1,9 @@
 # Data Validation Tool
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://arima120-data-validation-tool.streamlit.app/)
+
+Try the interactive application in your browser. Use synthetic data only.
+
 ![Python](https://img.shields.io/badge/Python-3.11-blue) ![SQL](https://img.shields.io/badge/Database-SQLite-lightblue)
 
 A data quality prototype for comparing records between two SQL databases by primary key. Detects missing, unexpected and changed records.
