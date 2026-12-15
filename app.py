@@ -25,7 +25,7 @@ except Exception as exc:
     st.stop()
 common=[c for c in source.columns if c in target.columns]
 keys=st.multiselect("Reconciliation keys",common,default=["id"] if "id" in common else common[:1])
-overview,quality,details=st.tabs(["Reconciliation","Data quality","Dataset preview"])
+overview,quality,details,rules=st.tabs(["Reconciliation","Data quality","Dataset preview","Validation rules"])
 with details:
     x,y=st.columns(2)
     x.dataframe(source);y.dataframe(target)
@@ -41,6 +41,46 @@ with quality:
     st.write("Source-only columns:", sorted(set(source.columns)-set(target.columns)))
     st.write("Target-only columns:", sorted(set(target.columns)-set(source.columns)))
     st.caption("Values are normalized to text; numeric parseability is a diagnostic, not schema enforcement.")
+with rules:
+    st.subheader("Configure a data quality rule")
+    dataset=st.radio("Dataset",["Source","Target"],horizontal=True)
+    df=source if dataset=="Source" else target
+    if len(df.columns)==0:
+        st.info("No columns available.")
+    else:
+        column=st.selectbox("Column",list(df.columns))
+        rule=st.selectbox("Rule",["Required value","Unique value","Numeric value","Numeric range","Allowed values"])
+        values=df[column]
+        missing=values.isna() | values.fillna("").str.strip().eq("")
+        numeric=pd.to_numeric(values,errors="coerce")
+        if rule=="Required value":
+            failed=missing
+        elif rule=="Unique value":
+            failed=values.duplicated(keep=False) & ~missing
+        elif rule=="Numeric value":
+            failed=numeric.isna() & ~missing
+        elif rule=="Numeric range":
+            lo=st.number_input("Minimum",value=0.0)
+            hi=st.number_input("Maximum",value=1000.0)
+            failed=(numeric.isna() | ~numeric.between(lo,hi)) & ~missing
+        else:
+            allowed=st.text_input("Allowed values (comma separated)",value="EU,US")
+            failed=~values.isin([v.strip() for v in allowed.split(",")]) & ~missing
+        if rule=="Numeric range" and lo>hi:
+            st.error("Minimum must not exceed maximum.")
+        else:
+            failed=failed.fillna(False)
+            checked=len(df) if rule=="Required value" else int((~missing).sum())
+            failures=int(failed.sum())
+            for col,(label,n) in zip(st.columns(3),[("Checked",checked),("Passed",checked-failures),("Failed",failures)]):
+                col.metric(label,n)
+            st.caption("Blank values are skipped except for Required value. Duplicate counts include all repeated rows.")
+            violations=df.loc[failed]
+            st.dataframe(violations,hide_index=True)
+            buffer=io.BytesIO()
+            with pd.ExcelWriter(buffer,engine="openpyxl") as writer:
+                safe_excel(violations).to_excel(writer,sheet_name="Violations",index=False)
+            st.download_button("Download violations",buffer.getvalue(),"validation-violations.xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 if not keys:
     st.info("Select at least one shared key.")
     st.stop()
