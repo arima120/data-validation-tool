@@ -1,1 +1,1 @@
-streamlit>=1.40,<2
+-r requirements.txt
