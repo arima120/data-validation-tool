@@ -37,6 +37,17 @@ class DataIOTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             load(f)
 
+
+    def test_excel_formula_headers(self):
+        df = pd.DataFrame({"=1+1":["safe"], "+SUM(A1)":["safe"]})
+        buf = io.BytesIO()
+        safe_excel(df).to_excel(buf,index=False,engine="openpyxl")
+        buf.seek(0)
+        ws = load_workbook(buf).active
+        for column in range(1,3):
+            self.assertNotEqual(ws.cell(1,column).data_type,"f")
+        self.assertEqual(ws.cell(1,1).value,"'=1+1")
+
     def test_excel_formula_cells(self):
         df = pd.DataFrame({"value":["=1+1","+1","-1","@SUM(A1)","  =1+1","normal"]})
         buf = io.BytesIO()
