@@ -19,5 +19,14 @@ def load(file):
     return df.astype("string")
 
 def safe_excel(df):
-    return df.map(lambda v: "'" + v if isinstance(v,str) and v.lstrip().startswith(("=", "+", "-", "@")) else v)
+    result = df.copy()
+    result.columns = [
+        "'" + column if isinstance(column, str) and column.lstrip().startswith(("=", "+", "-", "@")) else column
+        for column in result.columns
+    ]
+    return result.map(
+        lambda value: "'" + value
+        if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@"))
+        else value
+    )
 
